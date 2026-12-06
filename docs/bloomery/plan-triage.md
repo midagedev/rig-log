@@ -55,6 +55,14 @@ in order: (1) read which of Body35's `enqueue_rows` launches repeat per row and 
 once (target c_v(8) ≤ 1.3); (2) the drafter's own cost c_d on the A6000; (3) the engine's block-16 path on the wide
 arm. Metal needs a wide verify kernel before any of it pays there.
 
+## Open: d1-2B (lfm3-d1) — #1272 by Burntgogi (lead, 2026-12-07)
+
+- Answered 2026-12-07: they take step 1 (the lfm3 reader refuses `lfm3.attention.causal = false` and `lfm3.decision.type`
+  by name, so CUDA and Metal both refuse) and the host side in `crates/decision` (llama.cpp pinned at b12774); packing
+  follows llama.cpp (group mask).
+- Ours: today Metal opens a d1 file as a causal LFM3 (read in the source, not run). When step 1 lands, run the d1 file
+  on a Mac once to see the refusal. Then the card body, the non-causal pass and the seat; no date set.
+
 ## Open: a quality benchmark for every model we add (the user, 2026-11-24: "속도뿐 아니라"; lead)
 
 Design: [`research/model-quality-bench-2026-11-24.md`](research/model-quality-bench-2026-11-24.md). Our own tools, three
