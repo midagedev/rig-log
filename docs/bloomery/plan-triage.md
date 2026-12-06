@@ -73,6 +73,14 @@ into toktape (`check`, `eval`) — the user's call. First rounds: fid0, tt-check
 is uncommitted and not machine-specific: it moves to its owner with tt-eval0. ERNIE 5.5 is the first model to carry all
 three.
 
+- 2026-12-07: toktape 2767b75 lands the budget standard (cap-bound rows, `--max-tokens auto`, the budget curve, paired
+  at the common budget). kogen 45 at a 16,384 cap (round qbench16k): Small 40, Mini 34, V4.1 42, Qwen4 26. Open from it:
+  (a) KMMLU 60 again at `--max-tokens auto` (the 1,024 cap cut 16-29 of 60); (b) `tail_loop` reads 0 on the Mini's 9
+  replies that repeat one sentence for 16,384 tokens; (c) `toktape eval` writes its tape only at the end (a 46-minute run
+  is lost on a box reset): resume or a running tape; (d) the host-tier runs (Small, V4.1) answered byte-equal to the
+  earlier build on 2/39 and 2/37 items while the card-only ones matched all: a same-binary rerun of a few items tells
+  build drift from run-to-run spread.
+
 ## Landed 2026-11-16: the V4.1 default is bq3km; the 27B verify reads its weights once (lead)
 
 - **dsdefault (bloomery f1113a3f5).** The catalog's DeepSeek-V4.1-Flash default is `midagedev/DeepSeek-V4.1-Flash-1017-GGUF`
