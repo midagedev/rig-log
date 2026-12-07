@@ -74,6 +74,53 @@ can be served from the expired sequence; not in a release), A1 below, give1's pa
 R-G2's known-field refusals, in review), a common two-slot clause for every serve gate, a GLM repeat-run
 investigation, a fix for the lease window below. Next: F1 fork (spec written), K4 flags, the multi-slot attaches.
 
+State on 2026-12-07 night (main c64b93eff). Landed since the evening line, each with its round's gates and an
+independent review unless said: the second K2 fix and a cross-origin gate on the cache-changing routes and
+`/shutdown`; the choice scores' follow-ups; the lease/gate window fix (below); the samplers (typical_p, mirostat, DRY,
+XTC, top_n_sigma, dynatemp, sampler order) with R-G2's known-field refusals; one common two-slot clause for eight
+serve gates (`slots_together_as_alone`); the GLM repeat fix (the GLM resolver alone lacked "no host expert in the
+plan → residency off": a load with every expert on the card ran the adaptive residency and a repeated greedy request
+differed; e2e clause `(rr)`); `--kv-giveback off|reset` on the Inkling 2 seat with the support cell and `gave_back`
+on a clear; the snapshot-skip rule (A1) with its review's fixes, on by default. A lint red the clause commit put on
+main (`just mac-lint`, a redundant clone and a type-complexity warning; the lead re-ran only the box gates before
+that merge) was fixed in 9b513b57c: a branch that touches a device crate gets the lead's own `mac-lint` before the merge.
+- The give-back pair (one pair, n = 1; one RTX 5090 at 600 W, Inkling-2-Small-UD-Q2_K_XL, ctx 98304, under the
+  lease, card `docs/cards/cache046-giveback-pair.card`): after a 98,000-token request the 512-token request ran at
+  38.534 tok/s with `reset` and 40.189 with `off` (−4.12 %; `off` was 4.22 % over its own first request, which the
+  card predicted 1.4 to 2.4 % under: not explained); a second long request took 573.65 s against 575.21 s (−0.27 %).
+  The reset took 1,721.6 ms where the card derived 107 ms: one later reset read by phases (a side reading, no lease)
+  was 1,677.1 ms = unmap 87.9 + fill 71.0 + send-back 300.9 (1,806 experts) + copy issue 31.7 + copy drain 1,183.8
+  (1,998 copies, 21.5 GB): the reset relays the whole machine to the plan's placement, not only the 192 restored
+  slots. The default stays `off`. Next: a pair with two short requests before and after the long one (runner option
+  and card in round givefix), then the partial relay (copy back only the restored slots, 0.28–0.34 s [derived]),
+  which gives up the gate's "bit equal to a fresh load" clause.
+- A1's rule after review: skip only when the wait avoided exceeds 1.1 × the re-read it risks, each term measured on
+  the slot; never on a tail with an image, a handed-over state or an offered snapshot. Real file, functional (30
+  items over an 8,192-row prefix, Qwen4-35B-A3B): 30 of 30 answers equal on and off. The leased A/B
+  (`docs/cards/cache046-sealskip.card`) has not run; its 9k cell sits near the margin (ratio 1.19 [derived]).
+- In review or fix: K3 cache files (review FIX-FIRST: the three writing routes lacked the cross-origin gate main
+  gained after K3's base, and one committed gate asserted the old "503 during a load"; fix round k3fix), F1 fork,
+  givefix (a failed give-back leaves the model half reset; `gave_back` can over-report), onecard (serve gates and
+  script self-tests that cannot run on a one-card box; the item ladder's runner takes its own lease).
+- Seen red by three rounds on three trees and not yet checked on main: `gate-gpu-qwen38-serve`'s drafted arm
+  (`drafted_ids_are_its_steps`, `continued_after_windows_drafts_the_plain_ids`, a near tie on the fixture); onecard
+  runs it on main.
+- GLM-5.3-Flash on its real file with residency on: one token's logprob at position 38 moved from −0.77 to −1.62
+  between repeats of one request, more than rounding explains; a reading round on the card path against the host
+  path is owed (the residency gate compares bytes only).
+
+The desktop app's harness (the user, 2026-12-07: "기왕 이렇게 된거 데스크톱앱의 하네스 기능도 대폭 개선하자"). An
+audit of the app's assistant against the engine and a field survey are in `~/.cache/bloomery/specs/deskharness/`.
+The app calls five routes and none of the cache, scores, schema or slot features; the hero model (Inkling 2 Mini) has
+no prompt cache, slot files or parallel slots on either backend, which is the engine prerequisite for every
+cache-backed feature in the app. Tier 0 (a context fold at 70 % of the served context, the answer language on job
+turns but not on a table row's run, one line of the model's reasoning per step, a cell's source, a job answer's
+length) is on the desktop branch `harness-t0` with its review's fixes; nothing in it is measured on a real engine
+yet (the app's real-engine harness runs on the box's Windows side). Launch candidates, each behind one number a
+probe round is measuring: rewind from any step and resume after a quit (fork and cache files plus the Inkling
+attach), opening the next row's page while the model writes, confidence marks from choice scores, parallel row
+workers (5090 only). Not decided by the user yet: the hero video's machine, a Mac computer-use driver, MCP.
+
 The item ladder (F3a and B0; one RTX 5090 at 600 W, Qwen4-35B-A3B UD-Q4_K_XL, under the lease, cards
 `docs/cards/cache046-itemladder.card` and `cache046-segpass.card` in the bloomery repo):
 - One 256-row item over a cached prefix is a 49.4 ms prompt call at a 9,221-id prefix, 50.6 ms at 33,797 and 58.3 ms
