@@ -65,6 +65,49 @@ fork must be easy; and "오늘 작동이 문제는 아니야, 이런거 하면�
 Landed on main (6e3490cbc): one owner for the cache options (`serve::cachepolicy`), `--cache-ram`, `--cache-ttl`,
 `--kv-floor`, `--checkpoint-budget` on every seat, the TTL working; `--kv-giveback` still refused by name.
 
+State on 2026-12-07 evening (main 701a1c5d6). Landed since: the support table's cache columns and the readable page
+`docs/support.md` (21 owners, 24 rows; 211 attached, 140 na, 153 missing); `GET /cache`, `POST /cache/clear`, names
+and pins (K2, with its first review's fixes); choice scores (F2); the item ladder's runner and its two cards (F3a,
+B0); the cache file container with two reviews' fixes (K1; nothing calls it yet). Running: K3 save/load, the second
+K2 fix (a regression its first fix put on main: on a turn engine a request admitted to a slot whose sequence was due
+can be served from the expired sequence; not in a release), A1 below, give1's pair sitting, the samplers (R-G5, with
+R-G2's known-field refusals, in review), a common two-slot clause for every serve gate, a GLM repeat-run
+investigation, a fix for the lease window below. Next: F1 fork (spec written), K4 flags, the multi-slot attaches.
+
+The item ladder (F3a and B0; one RTX 5090 at 600 W, Qwen4-35B-A3B UD-Q4_K_XL, under the lease, cards
+`docs/cards/cache046-itemladder.card` and `cache046-segpass.card` in the bloomery repo):
+- One 256-row item over a cached prefix is a 49.4 ms prompt call at a 9,221-id prefix, 50.6 ms at 33,797 and 58.3 ms
+  at 132,101; with the prompt cache on, the next request then waits for the previous one's end-of-request snapshot:
+  59.5, 102.6 and 193.4 ms. So items/s with the cache on against `--cache-ram 0`: 8.98 against 19.49, 6.34 against
+  18.00, 3.77 against 13.76. The snapshot of a tail nobody will ask for is the largest term of a bulk run.
+  → **A1** (running): do not start that snapshot when the tail is short and the entry it would refresh still covers
+  the prefix (`BLOOMERY_CACHE_TAIL`, default 512 rows, on by default); its leased A/B follows the landing.
+- A prompt call is 27.9 ms fixed + about 107 us a row (rows <= 128), at a 9k prefix: 13 rows 28.9 ms, 2,048 rows
+  164.1 ms. At a 131,072-id prefix (prompt cache off): 13 / 256 / 2,048 rows 29.61 / 58.57 / 235.28 ms; the depth adds
+  34.6 us a row and 0.36 ms a call. 2,048 rows / 8 = 29.41 ms, x1.99 over one item at a time.
+- `--parallel` at 9k: 8.97, 16.06, 17.49 items/s at 1, 4, 8 slots; 0 of 200 answers differ across 1, 4, 8 slots and
+  cache off.
+- The one-pass path for N items (a segment table in the prompt pass, per-segment state restart, owner = the slots
+  machinery so every client gains; design `cache046/bulkdesign/out/proposal.md`): x2 to x2.4 on the qwen38 seat, an
+  L-XL kernel change under a bit-identity contract. **Deferred past 0.4.6** (lead; the user may overrule): A1 gives
+  more for less, and fork, save/load and the missing prompt caches are closer to the picture.
+- A first leased sitting of B0 was spoiled: a peer gate's server was still on the card when the lease was taken (the
+  load came up 1.34 GB short and K/V spilled to the host). The runner now refuses a card that holds more than
+  256 MiB; the window itself (a gate that passed the guard before the lease starts its binary under it) is being
+  closed in `tools/gpu-gate.sh` and `tools/ref/lease.sh`.
+
+Multi-slot (the user, 2026-12-07: "멀티슬롯 지원도 신경 안쓴지 오래됐네"; audit `gap046/slots/out/report.md`):
+- `--parallel` is taken by qwen38, qwen3, glm, ds41, mimo2, minimaxm3, mistrallarge4, hy4, flint; refused by name by
+  musespark, solar2, nemotron, raon1, ergo, ernie55, kimik3, inkling2, the host seat and Metal. Slots share one pass
+  on qwen38 and qwen3 (8 rows) and glm, ds41, mimo2 (2 slots a pass); the others take turns. A missing seat was never
+  attached; none is an architecture fact. The serve gates' two-slot clauses had not run green since 11-16.
+- Attach order: Inkling 2 (with a prompt cache and slot files, after give1), the qwen3 seat's prompt cache and slot
+  files, then raon1, nemotron, ernie55, musespark, solar2 one round each, ergo last; a prompt cache for the hybrid
+  seats (hy4, flint, ernie55, kimik3, solar2). Not planned: one pass for the turn seats (the host experts set the
+  wall), Metal and host multi-slot, Kimi K3.1.
+- Found on the way: on the GLM fixture the same greedy request with `cache_prompt: false` at `--parallel 1` gives a
+  first run that differs from the later runs at position 13 (investigation running).
+
 Rounds (specs under `~/.cache/bloomery/specs/{cache046,gap046,localonly}/`):
 - give1: the give-back's review fixes (a partial restore left a pool that looked whole; the reset order under poison),
   `--kv-giveback reset` on the Inkling 2 seat, then the long-then-short and long-then-long pair that decides the default.
