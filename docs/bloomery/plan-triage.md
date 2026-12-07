@@ -55,6 +55,61 @@ in order: (1) read which of Body35's `enqueue_rows` launches repeat per row and 
 once (target c_v(8) ≤ 1.3); (2) the drafter's own cost c_d on the A6000; (3) the engine's block-16 path on the wide
 arm. Metal needs a wide verify kernel before any of it pays there.
 
+## Open: 0.4.6 — the cache as an asset, and the gaps it walks past (the user, 2026-12-07; lead)
+
+The user's picture: a long prompt (text and example images) prefilled once, saved under a name, forked cheaply, and
+used for consistent bulk translation or image classification, "lora가 필요 없게"; editing a cache is out ("편집은 오바"),
+fork must be easy; and "오늘 작동이 문제는 아니야, 이런거 하면서 채워야 되는 것들다 채워야해.. 캐시 관련해서 미비한 지점들,
+로컬엔진으로서 미흡한것들": every gap found on the way gets a fix round, not a "not supported" note.
+
+Landed on main (6e3490cbc): one owner for the cache options (`serve::cachepolicy`), `--cache-ram`, `--cache-ttl`,
+`--kv-floor`, `--checkpoint-budget` on every seat, the TTL working; `--kv-giveback` still refused by name.
+
+Rounds (specs under `~/.cache/bloomery/specs/{cache046,gap046,localonly}/`):
+- give1: the give-back's review fixes (a partial restore left a pool that looked whole; the reset order under poison),
+  `--kv-giveback reset` on the Inkling 2 seat, then the long-then-short and long-then-long pair that decides the default.
+- K1 container `*.bcache` (name, parent, pinned, ctx equality, the encoder identity for image entries) → K2 `GET /cache`,
+  `POST /cache/clear`, names and pins → K3 save/load on ds41, qwen38, mistrallarge4 → K4 flags and the other seats →
+  K5 Metal and the desktop app. A failed `--cache-save-on-exit` exits with a named non-zero code.
+- F2 choice scores on the chat routes (`scores: true`: p over the options, `mass` = the options' share of the whole
+  vocabulary) → F1 fork and the `cache` request field (a prefix mismatch is a named 409, never a silent re-prefill) →
+  F4 the residency guard → F3b the bulk client with a journal → F5 a server bulk route only if the box says so.
+- F3a the item ladder (under the lease): the cost of one item at a cached prefix of 8k, 32k, 128k; where the fixed
+  cost of a short prompt call goes; `--parallel` 1, 4, 8; an A/A of 200 items at `--parallel` 1 and 4.
+
+Gap ledger (census of the code, 22 rows; the fix rounds R-G1..R-G10):
+- G1 no prompt cache on 10 CUDA seats, the host seat and Metal (7 seats keep one). G2 the support table has no cache
+  columns and a refusal cites a cell that is not there → R-G1 adds `prompt_cache`, `slot_file`, `kv_share`,
+  `draft_sampled`, `giveback`, `cut`. G3 seats take `--slot-save-path` and answer 501 at the request. G4 no gate
+  measures what a restored state reuses when a request diverges before its end. G5 a slot file's identity holds the
+  first shard's path, the card's name and ctx (a moved file or a new card kills every old file). G6 K/V shared across
+  slots on qwen38 only. G7 `n` > 1 prefills the same prompt once a choice. G10 drafts are greedy-only on ds41,
+  inkling2, mistrallarge4, raon1. G11/G12 two doc sentences say the opposite of the code (images in the prefix cache;
+  Metal inkling2 checkpoints). G14 llama-server request fields accepted and ignored (R-G2, running). G15 six samplers
+  refuse with 400. G16 logprobs capped at 100 (F2 reads the options' logits instead). G17 JSON-schema keywords refused.
+  G18 no `/infill`. G20 `--chat-template`, `--lora`, `--control-vector` end as "unknown argument". G21 Metal has no
+  prompt cache, slot file or parallel slots. G22 no model switch or unload.
+- Also found: `cargo deny` fails on serde_json 1.0.151 (RUSTSEC-2026-0649, -0650) and CI does not run deny.
+- Judged not worth filling now (the user may overrule): GBNF grammar and regex, LoRA and control vectors, context
+  shift, CFG, model switch/unload (G22), rerank, Ollama chat routes. Metal's cache (G21) is deferred, not closed.
+
+Idea ledger (research rounds `localonly/out/{lit,field}.md`; three citations re-fetched by the lead, all verbatim):
+- Label-distribution classification (read the label scores, do not generate): **no speed gain; kept for abstaining.**
+  Probe on Qwen4-35B-A3B UD-Q4_K_XL, one RTX 5090, `--parallel 1`, a 1,180-token cached prefix (35 examples), 200
+  KLUE-YNAT items: generate and score gave the same 200 answers (accuracy 0.835 both); the margin's AUROC for a wrong
+  answer 0.872; accuracy on the 80 % most confident 0.906; `cache_n` 1,180 on every item; a second pass changed 0
+  answers. The predicted 3.5x was wrong: the schema-jump arm already makes a classification one prompt call. Medians
+  31.74 ms (generate) and 33.34 ms (score), `[side reading, no lease]`; `prompt_ms` about 25.1 + 0.208 x rows: a fixed
+  cost of about 25 ms a call sets the bulk rate, hence F3a. 21 % of the labels' first tokens were outside the top 100.
+- Hidden-state probe head (a logistic regression on the last position's state): needs a tap route; after F2.
+- Gradient-free cache tuning (search the example set by teacher-forced log-probability): after F1 and F3b.
+- N forked samples + agreement pick for translation: decided by F3a's `--parallel` rows.
+- Rewind sampler (phrase bans, a locked glossary): `cut` exists on some seats; needs the `cut` column (R-G1) first.
+- Token inspector and reasoning edit for the desktop app (click a word, see the alternatives, branch): after F1.
+- Dropped: few-shot examples compressed into an injected vector, control vectors (no evidence; no activation write
+  path), trained caches (need gradients), position-independent cache blocks (reported quality cost), a schema-template
+  cache and a forced-run cache (the forced run's K/V follows the item's tokens, so it differs per item).
+
 ## Open: a seeded answer on a mixed load depends on the requests before it (lead, 2026-12-07)
 
 Hy4-flash Q4_K_M on one RTX 5090 (place a, 4,615 card / 16,377 host experts, residency mid-p0-s1), the 0.4.5 archive and
