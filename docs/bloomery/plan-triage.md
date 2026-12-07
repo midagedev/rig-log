@@ -3247,3 +3247,11 @@ R2 Q3_K 밀집 m ≤ 8 대역(m=6이 m=1 GB/s의 90 % 밑이면 m > 1 명령 레
 ### 트래커
 
 「스펙 밖 개선 여지」 표는 [`research/spots-triage-report.md`](research/spots-triage-report.md). 09-24 시점 TRACKER 88건, 닫음 28(fixae·fixcd·fixbh); `fixup3`가 16건 중 15를 닫았다(9e72c80; 11번의 `body.rs` 반 — `body::open`(`body.rs:114`)이 호출부 일곱 곳이 이미 읽은 `PlanInputs`를 다시 읽는다, 인자로 받게(S) — 은 다음 fixup으로; gpuq1 카드는 삭제). 파동 보고에 「트래커 잔여 n건(이번에 m건 닫음)」 한 줄.
+
+## Open: `bloomery-serve-metal --version` prints 0.1.0 (lead, 2026-12-07)
+
+The 0.4.5 Mac archive's `bin/bloomery-serve-metal --version` printed `bloomery-serve-metal 0.1.0 (commit cb664700)`:
+`crates/metal/Cargo.toml` is 0.1.0 and its `--version` reads that crate's version. `/props` is right (`engine.version`
+"0.4.5 (cb664700)" from `bloomery-serve`'s `api::VERSION`, read from the binary's strings), so the desktop app's
+answer-language gate reads it correctly; a user or script reading `--version` sees the wrong release. Fix: print
+`bloomery_serve::api::VERSION` (or take the workspace version), with a test that `--version` and `/props` agree.
