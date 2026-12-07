@@ -55,6 +55,39 @@ in order: (1) read which of Body35's `enqueue_rows` launches repeat per row and 
 once (target c_v(8) ≤ 1.3); (2) the drafter's own cost c_d on the A6000; (3) the engine's block-16 path on the wide
 arm. Metal needs a wide verify kernel before any of it pays there.
 
+## Open: a seeded answer on a mixed load depends on the requests before it (lead, 2026-12-07)
+
+Hy4-flash Q4_K_M on one RTX 5090 (place a, 4,615 card / 16,377 host experts, residency mid-p0-s1), the 0.4.5 archive and
+main 94c903fac, 10 Korean prompts x (off, soft, hard) in one server, T 0.6, seed 42: two runs gave identical answers for
+the first four prompts and diverged from the fifth on, where the earlier requests differed. Within one run a filter-off
+and a filter-on answer diverged at character 11-126 even with no foreign character in either. Qwen4-35B-A3B on one GB10
+(the whole model on the card) gave identical answers up to the first foreign character. Likely the residency pool and the
+prompt stream move experts between card and host by request history, and the two sides' sums differ. Decide: document
+"a seed reproduces on a fresh server, not across a session on a mixed load" or make the host and card sums agree.
+A fresh server per (prompt, arm) made the two arms identical up to the first foreign character (hy4-fresh.json), which
+names request history as the cause. Raw: ~/.cache/bloomery/promo045/footage/olf/ws5090/{hy4,hy4-fresh}.json,
+~/.cache/bloomery/specs/olfrec/hy4-94c.json.
+
+## Open: ink2floor's review leftovers (lead, 2026-12-07; review round on the landing diff)
+
+- Demotion is a one-way ratchet on Inkling 2: `reset` gives K/V pages back but the withdrawn card experts stay withdrawn
+  (no fill/restore path), so after one long session later short ones run with fewer card experts, bounded below by the
+  off arm's plan. Needs a give-back-to-the-machine on reset or settle; measure a long-then-short pair first.
+- The seat and `Inputs` do not wire the common room padding (`tiered::room_pages`, `RoomPadded`): the floor plan counts
+  K/V at the floor with no page rounding or spare page. Exact only at 8,192 on the Small; `BLOOMERY_KV_FLOOR=1000` would
+  back ~224 MiB more than planned [derived].
+- `ctx_floor` takes `KvDefault::SERVER`, whose host is `spill`: the plan record prints `kv_host=spill` for rooms that
+  are card-only. Cosmetic.
+
+## Open: the desktop app's answer-language setting, after PR #1274 lands (the user, 2026-12-07: "이거 피알 머지되면 데스크톱앱에 이거 설정 좀 넣자")
+
+- Trigger: bloomery PR #1274 (`--output-lang`) merged. Then a bloomery-desktop round: a settings item that sends the
+  per-request `output_lang` (and `output_lang_bias` only behind an advanced row) on the app's chat requests, so a change
+  needs no engine restart; the engine slot moves to a build carrying #1274. Lead's proposed default: follow the UI
+  language when it is Korean (`ko`, soft -5.0, answer scope), off otherwise; the user confirms the default.
+- Evidence the round needs: one Korean chat on a leaking model (Qwen4-35B-A3B) with the setting on and off through the
+  app, and an explicit Japanese request that still answers in Japanese.
+
 ## Open: d1-2B (lfm3-d1) — #1272 by Burntgogi (lead, 2026-12-07)
 
 - Answered 2026-12-07: they take step 1 (the lfm3 reader refuses `lfm3.attention.causal = false` and `lfm3.decision.type`
