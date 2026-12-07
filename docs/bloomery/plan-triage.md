@@ -74,6 +74,49 @@ can be served from the expired sequence; not in a release), A1 below, give1's pa
 R-G2's known-field refusals, in review), a common two-slot clause for every serve gate, a GLM repeat-run
 investigation, a fix for the lease window below. Next: F1 fork (spec written), K4 flags, the multi-slot attaches.
 
+State on 2026-12-08 morning (main 92092f42b). Landed as one stack, checked once on the box at its tip (`gate-serve`,
+the gpu and gates lib tests, `gate-ds41-bind`, `gate-gpu-swap`, the fixture serve gates of Inkling 2, GLM, DeepSeek,
+MiMo, EXAONE, Mistral Large 4 and qwen38's plain arm, the card self-tests at 1,174 tests and 0 failed) and on the Mac
+(1,752 tests, cross-lint at the ratchet): the one-card cleanup (the serve gates of four families run on a one-card
+box), the give-back's review fixes (a failed give-back leaves the model at position 0; `gave_back` is read off the
+seat), and the cache files (K3: `POST /cache/save`, `/cache/load`, `GET /cache/files`, `POST /cache/files/delete` on
+three seats, with its review's fixes).
+- Cache files, real file (Qwen4-35B-A3B through `--model qwen38`, ctx 32768, side readings, no lease): 8,192 ids
+  saved, the server restarted, loaded, `cache_n` 8192; the file is 432 MB; a save holds the engine thread 36–48 ms.
+  Not done, named in the docs: the planes seats decode a loaded state on the engine thread (Mistral Large 4, 44 MB:
+  42 ms), and `loadable` checks the container only, not the engine header.
+- Left to the real tier by the cleanup, not run this time: DeepSeek's `completion_ids_are_generate_ds41` (the fixture's
+  near ties part the server and the CLI on one 5090); ten MiMo clauses fed by a reference set dumped from a moved
+  file are deferred by name until a re-dump.
+- The qwen38 drafted-arm red is the lead's own commit 0332c134d (2026-12-05, in 0.4.5): by A/B, reverting its
+  `body38.rs` hunk turns the fixture arms and the real drafted arm green. Round q38arm (opus) reads: a single drafted
+  request's ids did not change; a request continued after a drafted answer runs its short call on the prompt-walk arm,
+  so its bits depend on where the last draft window stopped. It fixes the engine (a call stays on the prompt-walk arm
+  only when the row before it is one), not the gate.
+- In flight: the fork join (fork and the `cache` request field over the landed snapshot-skip rule and the cache
+  files; a saved entry keeps its name, pin and parent), the Mac server's prompt cache (metalcache: the Mac rows have
+  no prompt cache, slot files or cache files today), q38arm.
+- Rule kept from the night: a measurement spec that holds the card names its longest hold (a probe held the gate
+  lock about 14 minutes at a time, twice back to back, and four gates queued up to 28 minutes).
+
+The desktop app's harness, 2026-12-08. The user answered the four open questions with the lead's recommendations:
+the hero video is Mac-first (rewind from any step, resume after quit), a macOS computer-use driver gets built (a
+design round first), MCP stays cut for now with skills, schedules and cross-session memory. Tier 0 is on the desktop
+main (4cd207e) after its vision verdict (three axes SHIP; a 140-character reason line was three lines, now a step's
+size and two); it is not measured on a real engine yet and does not ship in a desktop release before that. The
+decisive probe (`~/.cache/bloomery/specs/deskharness/probe/`, frozen release pages, the box's server, side
+readings):
+- Confidence marks are dropped: 6 of 254 of the model's own cells were wrong (2.4 %), and the choice-score signal read
+  AUROC 0.53 on them (0.76 on injected wrong values, 0.93 on directly found cells, 0.57 on counted ones). The decision
+  line asked for 30 natural wrong cells; at this rate that is 1,200 to 10,000 cells [derived].
+- A row whose fact is not on the page runs to the turn cap with no cell: 46 of 300 rows. A "not on the page" close
+  joins the reliability floor (round deskfloor, with a loop guard, read-after-write and snippets that cut no token).
+- Opening the next row's page early saves 5.8–6.6 s of a 12-row job (17–18 %) [derived] and the next address is
+  predictable in 12 of 22 jobs: at the kill line's edge. The fixed waits of a navigate (two constants, 220 ms and 200 ms) come first.
+- The largest job read 92.1 % of its prompt tokens as re-read prefix (964,708 of 1,046,945 over 23 turns): the
+  prompt cache is the app's speed, and the Mac server has none yet.
+
+
 State on 2026-12-07 night (main c64b93eff). Landed since the evening line, each with its round's gates and an
 independent review unless said: the second K2 fix and a cross-origin gate on the cache-changing routes and
 `/shutdown`; the choice scores' follow-ups; the lease/gate window fix (below); the samplers (typical_p, mirostat, DRY,
