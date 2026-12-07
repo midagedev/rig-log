@@ -99,11 +99,29 @@ three seats, with its review's fixes).
 - Rule kept from the night: a measurement spec that holds the card names its longest hold (a probe held the gate
   lock about 14 minutes at a time, twice back to back, and four gates queued up to 28 minutes).
 
+Later on 2026-12-08 (main 229b41a83).
+- The second give-back pair (one leased pair, n = 1, `docs/cards/cache046-giveback-pair2.card` in the bloomery repo):
+  a fresh Inkling 2 Small server's second 512-token request is about 9.5 % faster than its first (42.207 against
+  38.520 tok/s), in both arms. `reset` puts the machine back in the fresh load's state, so the first request after it
+  is the slow first one again (3.58 % under `off` there) and the next is back at the warm rate; `off` stays 4.7 % and
+  7.3 % under the warm rate after a long request. The first pair's unexplained gap was this. The default stays `off`
+  until a three-arm pair (off, reset, a partial relay). Round givewarm reads why a fresh layout's first request is slow
+  (the residency's adaptation is the candidate) and what a warm start would take: every user's first request pays it.
+- Committed on branches, in review: the fork join (`POST /cache/fork`, the `cache` request field, forks in cache files
+  at container version 2) and the Mac Inkling 2 server's prompt cache, slot files and cache files (a sequence's byte
+  form on Metal; restore of 224 MB read 29.8 ms against 24.7 s of prefill on the fixture, side readings on the second
+  Mac). The other Mac families have no byte form yet and refuse the flags by name.
+- A main red found on the way: the Metal Inkling 2 row's `k_pass_pin` reads 1.462e-2 against its 0.014 band on an
+  untouched tree. Round kpasspin bisects it.
+
 The desktop app's harness, 2026-12-08. The user answered the four open questions with the lead's recommendations:
 the hero video is Mac-first (rewind from any step, resume after quit), a macOS computer-use driver gets built (a
 design round first), MCP stays cut for now with skills, schedules and cross-session memory. Tier 0 is on the desktop
 main (4cd207e) after its vision verdict (three axes SHIP; a 140-character reason line was three lines, now a step's
-size and two); it is not measured on a real engine yet and does not ship in a desktop release before that. The
+size and two); it is not measured on a real engine yet and does not ship in a desktop release before that. On branches
+above it (not on main until a Windows build): the reliability floor with its vision fix (an absent cell one ink step
+above a failed one), and the driver's round M0 (`windesk` is `desk`; the facts that were Windows ids in neutral code
+come from the driver; 1,176 tests); round M1 (the pure Mac decisions) is running. The
 decisive probe (`~/.cache/bloomery/specs/deskharness/probe/`, frozen release pages, the box's server, side
 readings):
 - Confidence marks are dropped: 6 of 254 of the model's own cells were wrong (2.4 %), and the choice-score signal read
