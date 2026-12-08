@@ -162,6 +162,50 @@ says:
 - Machines: the second Mac's work volume is at its 350 GB quota (8 GB free after removing five stale track
   directories); four GGUF files there (80 GB) are the inputs of the unverified Mac variants.
 
+Afternoon of 2026-12-08 (engine main 348a0cba4). Landed:
+- **The Qwen3.8 continuation rule** (PR #1287, 6 commits): a continued request reads the same bits whether MTP drafted
+  the answer or not, for an answer ended by `max_tokens` or an end-of-generation id. `Engine::steps_answer_tail` (the
+  Qwen3.8 seat only): a window starts only while the ids left are at least its rows. Box (RTX 5090): `gate-gpu-lib`
+  648 + 28, `gate-gpu-qwen38-serve` on the fixture and the real tier (three arms each), `gate-serve`,
+  `gate-gpu-gates-lib`. One clause re-pinned with its derivation (`DRAFTED_SAMPLED_SHORT` 8 -> 24: under the tail
+  rule a request of 8 ids drafts one window, and the shared pass hung on which prompt ended first; red on the real
+  tier at 8). Still open: an answer ended by a `stop` string, the loop guard, an error or a closed connection can
+  leave a drafted window's rows (the consume-then-commit round); the tail steps' cost is not measured.
+- **The Mac cache beside a draft** (branch `metalmerge`, pushed direct): prompt cache, slot files and cache files on
+  every Mac row with a draft on; `Engine::reads_saved` and `Slot::restore_checked` (header, length and draft side
+  checked before the engine is touched); `/slots` and `timings` say `draft: "off"` with its reason, `/cache/files`
+  says each file's draft side. Second Mac: the default row whole, the Qwen3.8 MTP row, six rows' `k_cache`, the
+  lookup clause, Inkling 2's three clauses, all pass on the merged tree; the Qwen3.8 non-MTP row was not run (its
+  fixture is not on that Mac). A real 27B file with its MTP sidecar: after a cache hit, a `/cache/load` in a new
+  process and a slot restore in a new process, `cache_n` 703 of 708 and the same picks as the cold run. Open from
+  it: the MTP engine's delta ring differs from a plain run after 64 ids while every other region is equal (cause
+  not found; the gate excepts the ring); `STAMP_WAIT` of 1 s ends the server under load; the audit of the unretained
+  command buffers found the server path safe and six places outside it (`specs/cache046/unretained/out/findings.md`).
+- **PR review runs by itself again.** GitHub blocks `pull_request_target` on public repositories by default since
+  2026-12-02, so `labels.yml` had ended `startup_failure` since 12-03; an Actions policy now allows it for
+  `labels.yml` and `review.yml`, and `review.yml` triggers on a ready pull request again. A workflow that needs the
+  event must be added to that policy.
+
+Main reds seen and not ours: `crates/model-hf/tests/ergo_quantize.rs`
+`a_folder_whose_shards_are_still_arriving_is_planned_from_its_config` fails on main since #1293 (two runs, on the
+Mac); `gate-gpu-gates-lib`'s `models_picked_side_by_side_decide_what_one_at_a_time_decides` failed once with
+`Text file busy` (it writes a fake `curl` and runs it) and passed on the rerun.
+
+Desktop, the same afternoon (main 34c84f7, local): the welcome's two verdicts (memory and disk apart, a size not
+given said in words, the failed start offering the card's way out; four vision rounds, the last all SHIP); the
+answer-language menu taking the mouse in WebKit; the session record (schema 5: the fold mark with its context, token
+counts a reply, a job's prompt and tool-result text bounded at 480,000 characters, `prefix_key`, the reopen verdict;
+one independent review, eight findings fixed). Running: the engine client for kept state (`sessr2`), the
+recommendation contract's final shape on the engine side (`recfit2`).
+
+The hero the next film is built around (the user, 2026-12-08: "스키마 점프로 꽤 쌓인 컨텍스트를 활용해서 이미지나 문서를
+분류하는 작업"): a conversation teaches a taxonomy, its state is kept, and hundreds of items are sorted against it, each
+paying for its own rows and a schema-fixed answer; the session with its cache is reopened from a list. Probe
+`specs/deskharness/sortprobe`: on the 13-layer gate cut of Inkling 2 Mini (a loaded M1 Pro, side readings) a kept
+8,140-token context made an item of about 415 ids 1.63 s at the median against 27.4 s cold, and the jump arm was
+0.227 s an item faster than the step arm with 15 of 15 answers equal. The full model did not fit that Mac beside
+another account's work; accuracy and the real seconds are measured on the lead's Mac the same evening.
+
 Desktop, evening of 2026-12-08. `pc_do` (several steps in one tool call) is committed on `desk-m7` (1,267 tests);
 round M2 (the read-only Mac driver with a read budget) runs. The live probe ran on the lead's Mac
 (`~/.cache/bloomery/specs/deskharness/macdriver/out/sitting-results.md`): accessibility actions work in the
