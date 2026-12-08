@@ -114,6 +114,31 @@ Later on 2026-12-08 (main 229b41a83).
 - A main red found on the way: the Metal Inkling 2 row's `k_pass_pin` reads 1.462e-2 against its 0.014 band on an
   untouched tree. Round kpasspin bisects it.
 
+Evening of 2026-12-08 (main 3a0ee6d63).
+- On main: the fork (`POST /cache/fork`, forks in cache files, its review's eleven findings) and the Mac Inkling 2
+  server's prompt cache, slot files and cache files with their review's fixes. The Metal `k_pass_pin` red is closed
+  (its band is 0.018 against the pin, measured on two GPU generations).
+- The slow first request, three probes, all by counts with no lease, Inkling 2 Small on the RTX 5090. A rank made from
+  other content does not warm a fresh server (host picks a step 158.47 to 146.73, the warm state 133.76; shuffled
+  ranks read 150.73 and 162.84). Damping the swap rule loses: flips are the layout's learning (the rule off reads
+  186.91 against 154.59; no arm reached the kill line of 146.59). A flip costs about 130 us of step wall, 2 to 4 % of
+  a step at the default rule; a cross-life regression that read 461 us was a path artifact (lives generate different
+  text). Staging flips only while the step's window is open would gain about 1 %: a card is drafted, not run. The
+  rule and the seed stay; the probes and three probe levers are on branch `givewarm`, not landed. The give-back
+  default stays `off`.
+- In rounds: every Mac family gets the prompt cache (the default session's byte form passes `k_cache` on eight gate
+  rows; the Qwen4 row runs on a synthetic four-layer file), with the draft resuming after a restore; the Qwen3.8
+  continuation rule (an independent review found the first fix closed only continuations under nine new ids); the
+  retirement settle that turned `gate-gpu-lib` red twice under a parallel pass.
+
+Desktop, evening of 2026-12-08. `pc_do` (several steps in one tool call) is committed on `desk-m7` (1,267 tests);
+round M2 (the read-only Mac driver with a read budget) runs. The live probe ran on the lead's Mac
+(`~/.cache/bloomery/specs/deskharness/macdriver/out/sitting-results.md`): accessibility actions work in the
+background; keys posted to a process reach a background window, pixel clicks and the wheel do not; TextEdit's Save is
+disabled in the background by every public path tried; a Finder list window read whole is 4,594 nodes and 3.3 to
+4.6 s; an untitled TextEdit document becomes an iCloud file without a Save. Not settled: posting with the
+Accessibility grant alone, an Electron app with content.
+
 The desktop app's harness, 2026-12-08. The user answered the four open questions with the lead's recommendations:
 the hero video is Mac-first (rewind from any step, resume after quit), a macOS computer-use driver gets built (a
 design round first), MCP stays cut for now with skills, schedules and cross-session memory. Tier 0 is on the desktop
