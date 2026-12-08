@@ -131,6 +131,37 @@ Evening of 2026-12-08 (main 3a0ee6d63).
   continuation rule (an independent review found the first fix closed only continuations under nine new ids); the
   retirement settle that turned `gate-gpu-lib` red twice under a parallel pass.
 
+Midday of 2026-12-08 (engine main 0a1db9f1b). Landed: the retirement settle fix (`gate-gpu-lib`'s flake: a wait
+for cuda-core's one retirement thread from the parallel test pass read 8.0 to 14.2 s against a 10 s bound, 0.1 s in
+the serial pass; the waiters are `hw_held_` tests now, the Inkling 2 give-back's settle is gone, the product's
+frees-gate bound stays its own 10 s and says a wait over 1 s on stderr). On branches, each waiting for what its line
+says:
+- `metalmerge` (2d6bd6404): the Mac prompt cache on every family + a draft's side in a sequence's state, so the
+  cache and `--draft` run together at the default budget. Mac checks green (2,376 tests); the second Mac's rows
+  green; the Qwen4 synthetic row's seed settled by measurement (a float tie, gap 7.5e-5 against rows 1.9e-3 apart;
+  the gate asserts 8 times the measured distance). Waits for: the draft delta's review, the box's CUDA serve gates.
+  Owed after landing: a real Qwen3.8-27B + sidecar run (the fixture MTP accepts 0 of 15, so a restored MTP side is
+  not told from a rejected one), the real Qwen4 row, 8k/32k state probes.
+- `q38arm`: "an answer leaves no row behind it" (a continued Qwen3.8 request read other bits after a drafted
+  answer). Its review: the tail-step rule sat in the common pump for every drafting seat (up to 31 steps on the
+  Inkling 2 recall window [derived]) and reddened `gate-serve`; round q38fix makes it a seat's declaration.
+  **Known gap kept by name**: an answer ended by a stop string, a loop guard, an error or a disconnect still leaves
+  window rows (self-healing recompute, not wrong bits); the fix is consume-then-commit in the pump, its own round.
+- `recfit`: `bloomery.recommend/2` (`pick` = runs in the room free now, `machine_pick` = fits the empty machine,
+  `need`/`room`/`short`, a start refusal with `ctx_fits`). The lead's Mac read: Qwen3.8-27B fits the machine and is
+  6.9 GB short now; four models were `disk-short` (the disk was at 15 GB). Open: the qwen3 seat's whole-card loads
+  say no `need` yet; a model that only lacks disk has no `machine_pick`.
+- The Mac ladder (round macladder, second Mac smokes, no speed): Qwen3.5-4B (room 5.56 GB), Qwen2.5-Coder-7B
+  (6.70), Qwen3.5-9B 4-bit (7.96) and 8-bit (12.44) run; none has a gate row ("no registered instance holds this
+  shape"), so they are RUNS until a round adds one. Kestrel-4B-Coder opens with six ignored config keys. The CUDA
+  catalog has the same hole: one verified row under 16 GB (Nemotron-3-Nano-4B).
+- Desktop (local repo): `welcome-fit` 65631d0 (cards by `machine_pick`, the short-memory prompt, `room.json`; two
+  vision verdicts) waits for the engine contract's final shape; the driver chain is at `desk-wire` 7529e35 (dialogs,
+  `pc_menu`, the save route, `written()`, the overlay cursor wired; 1,488 tests; nothing shown on a screen, the
+  save route LIVE-UNPROVEN) with its second review running.
+- Machines: the second Mac's work volume is at its 350 GB quota (8 GB free after removing five stale track
+  directories); four GGUF files there (80 GB) are the inputs of the unverified Mac variants.
+
 Desktop, evening of 2026-12-08. `pc_do` (several steps in one tool call) is committed on `desk-m7` (1,267 tests);
 round M2 (the read-only Mac driver with a read budget) runs. The live probe ran on the lead's Mac
 (`~/.cache/bloomery/specs/deskharness/macdriver/out/sitting-results.md`): accessibility actions work in the
