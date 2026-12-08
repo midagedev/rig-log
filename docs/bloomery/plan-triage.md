@@ -162,6 +162,35 @@ says:
 - Machines: the second Mac's work volume is at its 350 GB quota (8 GB free after removing five stale track
   directories); four GGUF files there (80 GB) are the inputs of the unverified Mac variants.
 
+Evening of 2026-12-08 (engine main 85d1a3c19). Landed:
+- **A JSON reply starts where a no-thinking answer starts** (3 commits, pushed direct). On Inkling 2 a
+  `response_format` request ended its prompt with no answer-block opener, so the document was forced before the
+  model opened a block. Box (RTX 5090, Inkling 2 Mini UD-Q4_K_XL, 200 items of 10-class 20 Newsgroups): schema
+  replies 77.0 % (thinking off) and 64.0 % (default) before, 82.5 % and 82.5 % after; a free answer 82.0 %. The
+  same class on think-span templates (the template's own empty-think spelling): Qwen4-35B-A3B 86.0 % vs 84.5 %,
+  no measured gap on that file; qwen3 and mimo templates have no file on the box, so they rest on tests. A string
+  that spells a control token now comes back as written (it came back changed in a 200). Review round: no blocker.
+- **Jump versus step is not a defect.** A schema jump's row equals the full prompt pass's last row; prompt-pass
+  rows differ from step rows by a median 0.5-0.9 logit on a 10-way decision (picks differ 3 of 60), deterministic.
+- **The recommend contract `bloomery.recommend/2`** (9335604be): `need`, `room`, `short` each nullable, disk short
+  named with bytes still to fetch, exit 82.
+- **Mac ladder rows** (branch, not pushed): Qwen3.5 4B and 9B (4- and 8-bit), Kestrel 4B Coder, Qwen2.5-Coder 7B,
+  each with a gate row green on the second Mac. Open: restore clauses red on the Qwen3 row on main too ("the save
+  says 160 positions; the sequence holds 159"), skipped on two rows; the 9B 4-bit row picks end-of-text after a
+  restore beside a lookup draft (cause not found); a round narrows both.
+- **A Mac probe for the desktop app's sort scene** (Inkling 2 Mini MLX 4-bit, one M4 Pro 48 GB; side readings on a
+  loaded Mac, not a sitting): a kept context answers an item in a median 1.09 s against 18.7 s cold; 165/200
+  (82.5 %) on the same 200 items; a named cache forked from the messages serves fully after a restart, a slot saved
+  after an answer does not (`cache_n` 0), and a slot fork is refused 409 on this seat.
+
+Incident: a mutant gate run on the second Mac (`gate_metal_qwen35moe_e2e --row qwen35d4 --mutant
+dense_weight_half`) panicked its kernel (IOGPUFamily data abort, ~19:44) and took a shared machine's other jobs
+down. No mutant device run on a Mac from now on; a mutant is shown red only where a host test holds it.
+
+Open from the evening: a request that carries `tools` reasons even with thinking off; `docs/serving.md` describes a
+slot fork the Mac seat always refuses; the Mac backend has rows for 3 of 20 model families and its support cells
+overstate draft support on the MoE rows (survey: `specs/macgap/out/survey.md`).
+
 Afternoon of 2026-12-08 (engine main 348a0cba4). Landed:
 - **The Qwen3.8 continuation rule** (PR #1287, 6 commits): a continued request reads the same bits whether MTP drafted
   the answer or not, for an answer ended by `max_tokens` or an end-of-generation id. `Engine::steps_answer_tail` (the
