@@ -3590,3 +3590,48 @@ The 0.4.5 Mac archive's `bin/bloomery-serve-metal --version` printed `bloomery-s
 "0.4.5 (cb664700)" from `bloomery-serve`'s `api::VERSION`, read from the binary's strings), so the desktop app's
 answer-language gate reads it correctly; a user or script reading `--version` sees the wrong release. Fix: print
 `bloomery_serve::api::VERSION` (or take the workspace version), with a test that `--version` and `/props` agree.
+
+## Open: found during the 0.4.6 release and its film (lead, 2026-12-09)
+
+Engine (tag v0.4.6 = 957262080 unless a line says otherwise). Each was seen in a real run; none is fixed.
+
+- **Release sitting not re-run on the shipped binary.** The 5090 table and the two-machine RDMA rows were measured at
+  09501eccd; the archives are 957262080 (six merges later, #1307 and #1308 change GPU decode paths). The notes say so. A
+  docs commit with the re-run rows is owed.
+- **Inkling 2 Mini, recall draft at depth 4,096 is slower than plain** (−8.7 % [derived from two sittings]): probe the
+  depth cut-off first, then a rule that turns the draft off past it.
+- **V4.1 `second_request_equals_first` failed once** in the main sitting (gap 2.19 against a band of 1.485) and passed
+  twice on re-run; not reproduced.
+- **Qwen3.8 pp4096 −5.1 %** against the README row; Inkling 2 Small pp −3 % between the portable and the tree build.
+- **`read_ms` of `POST /cache/load` is not rounded** (`crates/serve/src/cachestore.rs:1131`; `318.51629199999996` on
+  screen); `fork.rs:764` rounds `prefill_ms`.
+- **A server that only loaded a cache file logs "cache save"** (`crates/serve/src/promptcache.rs:1022`: every insert).
+- **A named state's `bytes` differ after save → restart → load** (172,743,928 → 172,746,851, +2,923 B, three runs, V4.1);
+  cause not read.
+- **V4.1's served template writes the thinking prompt unless switched off**, while `docs/serving.md:1814` (and `:1780`)
+  says otherwise (`crates/serve/src/templates/v41-official.jinja:8-12`).
+- **The default cache budget refuses a large named state**: on the box the default was `cache ram=541146112`, so a named
+  state past about 158k positions [derived] gets 413 by default (`docs/serving.md:375`).
+- **`prompt_progress` arrives once, after the prefill** (`crates/serve/src/api.rs:5885`): a client cannot draw a wait.
+- **V4.1 prefill at 50k is faster a row than at 4k** (1.54–1.60 ms against 1.84 ms): the release sitting has no 50k row.
+- **The first request after a start pays about 1.1 s for 13 tokens** on the Mac (the pipelines' first use); a warm-up at
+  load would remove it.
+- `tools/release/sitting.sh`: `:1095` (a re-run's first server is cold again, a cell needs two re-runs), `:338` (the
+  predicted wall is 1.37× high), `:992` (per-cell server logs stay in `kept_work` after a resume).
+- Two-machine: `swap.rs:3040` (late flip wait), `registry.rs:346` (stat step), `depth-serve.sh:865` (grow flip).
+- Naming: the log says `dspark` where the row is the recall draft (`bind.rs:242`).
+
+Desktop app (main 60f5f0f; the full list with `path:line` is the harness map's gap file, 19 items):
+
+- The composer turns straight quotes into curly ones (WKWebView smart quotes): a pasted command or code breaks.
+- Image attachments are refused before the model sees them (`crates/attach/src/lib.rs:189`), though the engine reads images.
+- An attach ignores chips already in the composer (`backend.rs:1084`).
+- A sort job that ends 0 moved / 0 skipped / N left shows `Halted` with no button (`crates/store/src/job_mover.rs:156-172`).
+- A relative `--slot-save-path` starts with the wrong message instead of a refusal (`crates/shell/src/backend/sessions.rs:495-500`).
+- Every answer rewrites the whole session state (`crates/shell/src/backend/sessions.rs:1372`; about 1.25 GB at 32k [derived]).
+- A refused cache falls back to a full resend without telling the person (`crates/bot/src/surface.rs:1560-1566`).
+- `TURN_TIME` 90 s is close to the Mac's cold 32k prefill, 77.7 s (`crates/bot/src/served.rs:68`).
+- The sort job re-reads the call turn on every item (`crates/bot/src/sort.rs:514-522`, `:601-609`); a fork that holds
+  the call turn is refused when the turn carries reasoning (`crates/serve/src/fork.rs:595-628`, read, not run).
+- The Windows installer for 0.4.6 was installed silently and its engine named the version; the app's window was not opened.
+- `docs/pc.md` still says the computer job is Windows-only.
