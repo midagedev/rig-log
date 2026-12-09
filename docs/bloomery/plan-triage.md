@@ -55,6 +55,20 @@ in order: (1) read which of Body35's `enqueue_rows` launches repeat per row and 
 once (target c_v(8) ≤ 1.3); (2) the drafter's own cost c_d on the A6000; (3) the engine's block-16 path on the wide
 arm. Metal needs a wide verify kernel before any of it pays there.
 
+## Open: 0.4.6 was re-released on 2026-12-09 — pointers (lead, 2026-12-09)
+
+The first 0.4.6 Linux and GB10 archives could not load Qwen4's draft head from a split requant file. The owner of each
+item is its GitHub issue; this section only points.
+
+- **#1309** (closed by #1314, ed1b2c8f3): the load defect. The tag `v0.4.6` moved to abc85f3b6 and the three Linux
+  archives were replaced; the macOS archive and the dmg are the first build's files. **Windows zips and the desktop
+  `setup.exe` are still the first build** — rebuild when the box is free.
+- **#1310**: a streamed repeat of a non-streamed tools request re-read 38 of 196 tokens (an observation, the missing
+  pairs are not run yet).
+- **#1311**: what a client that manages its own cache cannot learn over HTTP.
+- **#1312**: main's reds on the tag's tree.
+- **#1313**: follow-ups after #1309 (a fixture tier for the split requant path among them).
+
 ## Open: 0.4.6 — the cache as an asset, and the gaps it walks past (the user, 2026-12-07; lead)
 
 The user's picture: a long prompt (text and example images) prefilled once, saved under a name, forked cheaply, and
