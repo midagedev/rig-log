@@ -4,9 +4,11 @@
 # skipped. The box's uplink reads ~1 MB/s on one stream and ~23 MB/s on six (2026-11-05), so the streams are the speed.
 set -u
 REPO=$1; SUB=$2; DEST=$3; STREAMS=${4:-8}
+REV=${HF_REV:-main}   # a commit sha pins the pull; SUB "" pulls the repo's top level (its files, not its folders)
+SUBP=${SUB:+$SUB/}
 PART=$((2 * 1024 * 1024 * 1024))   # 2 GiB a part, 1 MiB aligned for dd seek
 mkdir -p "$DEST/.parts"
-api="https://huggingface.co/api/models/$REPO/tree/main/$SUB"
+api="https://huggingface.co/api/models/$REPO/tree/$REV/$SUB"
 files=$(curl -sL "$api" | python3 -c 'import json,sys
 for x in json.load(sys.stdin):
     if x["type"]=="file": print(x["path"].split("/")[-1], x["size"])')
@@ -25,7 +27,7 @@ total=$(wc -l < "$jobs_file"); echo "hf-pull: $total parts to fetch into $DEST (
 pull_one() {
   local name=$1 i=$2 a=$3 b=$4
   # a second local: bash expands every word of one `local` before any of its assignments, so $name is empty there
-  local url="https://huggingface.co/$REPO/resolve/main/$SUB/$name"
+  local url="https://huggingface.co/$REPO/resolve/$REV/$SUBP$name"
   local got tries=0
   while [ $tries -lt 20 ]; do
     # curl (-f) ends non-zero on an HTTP error and 18 on a body shorter than the range's content-length, so rc 0 means every byte of the part arrived;
@@ -36,7 +38,7 @@ pull_one() {
   done
   echo "FAIL $name part $i"; return 1
 }
-export -f pull_one; export REPO SUB DEST
+export -f pull_one; export REPO SUB SUBP REV DEST
 xargs -P "$STREAMS" -L 1 bash -c 'pull_one "$@"' _ < "$jobs_file"
 left=$(grep -c . "$jobs_file"); done_n=$(ls "$DEST/.parts" | grep -c '\.done$')
 echo "hf-pull: done parts $done_n, $(date)"
