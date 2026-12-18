@@ -55,6 +55,17 @@ in order: (1) read which of Body35's `enqueue_rows` launches repeat per row and 
 once (target c_v(8) ≤ 1.3); (2) the drafter's own cost c_d on the A6000; (3) the engine's block-16 path on the wide
 arm. Metal needs a wide verify kernel before any of it pays there.
 
+## Open: one common owner for the batched prompt pass (the user, 2026-12-18: "배치 프롬프트는 모델마다 다 각자 구현해야 되니? 하나로 못 써?"; after 0.4.9)
+
+The parts are common already (`sched::walk` + `LayerProgram`, the prompt unit plan, `BatchLeg`, `PromptStream`,
+`PromptTiming`); the call driver around them is written ~20 times (~7,600 lines [derived], near-copies: nemotron_h and
+nemotron_h_moe `prefill_with`, ernie55 `feed` and hy4 `placed_call`). Overlap (group >= 2) is missing in 7 families and
+prompt streaming in 8, by porting gaps. Design: a common `PassCall` (frame, unit/checkpoint ranges, fault read) and a
+`PassBody` hook beside `LayerProgram` with a `RoutedUnit` trait; bit-equal refactor first (0 ms predicted), then spreading
+overlap/streaming per family by A/B (MiniMax admit was -13.2 % at pp512, `docs/perf-tried.md`). Net about -900 to -1,400
+lines; a new model writes 60-150 lines of prompt pass. Survey: `~/.cache/bloomery/specs/passwalk/report.md`. The user put
+it after the release that day ("공통화는 투두로 남기고 오늘 릴리즈 목표로 일단 가자").
+
 ## Open: 0.4.6 was re-released on 2026-12-09 — pointers (lead, 2026-12-09)
 
 The first 0.4.6 Linux and GB10 archives could not load Qwen4's draft head from a split requant file. The owner of each
