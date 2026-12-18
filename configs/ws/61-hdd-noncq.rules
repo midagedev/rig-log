@@ -1,0 +1,2 @@
+# 2026-12-18: the ASM1061 SATA controller (two disks each) hung under NCQ writes and dropped both disks. One command at a time.
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ENV{DEVTYPE}=="disk", ATTR{queue/rotational}=="1", ATTR{device/queue_depth}="1"

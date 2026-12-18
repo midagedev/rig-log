@@ -1,0 +1,2 @@
+# 2026-12-18: /data is a 4-disk RAID0 of HDDs read mostly as big sequential files; 16 MiB readahead keeps all four busy.
+ACTION=="add|change", KERNEL=="md*", ENV{MD_LEVEL}=="raid0", ATTR{queue/read_ahead_kb}="16384"

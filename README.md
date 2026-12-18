@@ -24,13 +24,13 @@
 | GPU | NVIDIA GeForce RTX 5090, 32 GB, bus 01, 600 W default limit (since 2026-11-16; the A6000 and 3090 before it are in [`docs/machine-changes.md`](docs/machine-changes.md)) |
 | Device order | **By UUID, never by slot**, one card or several. Runners source [`configs/gpu-order.env`](configs/gpu-order.env), which names the 5090; `nvidia-smi` ignores it and takes `-i <UUID>` |
 | Board | ASUS Pro WS WRX80E-SAGE SE WIFI |
-| Storage | Samsung 980 PRO 2 TB NVMe (root) + Phison E18 4 TB NVMe (`/models`) + Seagate Exos X18 18 TB 7200 rpm SATA HDD (`/data`, used: 28,870 power-on hours at install) |
+| Storage | Samsung 980 PRO 2 TB NVMe (root) + Phison E18 4 TB NVMe (`/models`) + 18 TB 7200 rpm SATA HDD 넷(Seagate Exos X18 둘, WD Ultrastar DC HC550 둘, 모두 중고). 디스크마다 6:12로 나눠 앞 6 TB 넷은 RAID0 `/data`(XFS, 22 TB), 뒤 12 TB 넷은 RAID5 `/vault`(ext4, 33 TB). `/data` 파일 읽기 **771 MB/s**(2026-12-18, [측정](log/2026-12-18.md#hdd-four)) |
 | Case / Power | 3RSYS T840 / Super Flower Leadex Platinum SF-2000F14HP, 2000 W |
 | Cooling | ARCTIC Freezer 4U-M on CPU_FAN. Case fans are wired to the PSU, so all six `CHA_FAN` channels read `Disabled`; fan RPM and slot temperatures only via the BMC (`ipmitool sdr type fan`, `sdr type temperature`) |
 | Network | Intel X550 10GbE 포트 f0이 LAN, f1은 비어 있다. ConnectX-5 Ex(MCX516A-CDAT, Gen4 x16) 포트 1이 Spark와 100GbE 직결, 커널 내장 `mlx5_core`(2026-11-24, [측정](log/2026-11-24.md#cx-link)) |
 | OS | Ubuntu 24.04, kernel parameter `pci=realloc=off` |
 
-지금도 유효한 함정이 넷 있다. `pci=realloc=off`가 없으면 칩셋 USB가 `xhci init -16`으로 죽고 10GbE 포트가 내려간다(`pci=nocrs`는 USB를 살리는 대신 NVIDIA 드라이버를 깨뜨린다). X550 10GbE 포트는 GRO·TSO·GSO·LRO를 끄기 전에는 지속 부하에서 `Tx Unit Hang`을 낸다. 섀시 팬은 커브를 걸 수 없고, 하나가 죽어도 보이지 않는다. PSU 공개 스펙은 ATX12V 2.2 / EPS12V라 네이티브 12V-2x6 커넥터가 없다(벤더 시트에서 읽은 것이다). 그래서 5090은 카드 동봉 어댑터(8핀 4개 → 12V-2x6)로 물렸고, 카드는 이를 600 W 한도로 읽었다(2026-11-17).
+지금도 유효한 함정이 다섯 있다. `pci=realloc=off`가 없으면 칩셋 USB가 `xhci init -16`으로 죽고 10GbE 포트가 내려간다(`pci=nocrs`는 USB를 살리는 대신 NVIDIA 드라이버를 깨뜨린다). X550 10GbE 포트는 GRO·TSO·GSO·LRO를 끄기 전에는 지속 부하에서 `Tx Unit Hang`을 낸다. 섀시 팬은 커브를 걸 수 없고, 하나가 죽어도 보이지 않는다. PSU 공개 스펙은 ATX12V 2.2 / EPS12V라 네이티브 12V-2x6 커넥터가 없다(벤더 시트에서 읽은 것이다). 그래서 5090은 카드 동봉 어댑터(8핀 4개 → 12V-2x6)로 물렸고, 카드는 이를 600 W 한도로 읽었다(2026-11-17). HDD 넷은 보드의 ASMedia ASM1061 두 개(PCIe 2.0 x1, 디스크 둘씩)에 물려 있고, NCQ 쓰기 중에 한 컨트롤러가 멈춰 디스크 둘이 떨어진 뒤로 큐 깊이를 1로 묶어 쓴다([기록](log/2026-12-18.md#asm1061-hang)). 칩셋 SATA 포트 넷은 비어 있다.
 
 ~~지속 부하에서 A6000이 86–87 °C를 유지하고 `SW Thermal Slowdown`이 약 100% 시간 켜져 있으니, duty cycle 100%인 작업은 시작하기도 전에 스로틀링 상태다.~~ 2026-09-16 선 그음: 팬 속도를 증인에 넣지 않고 쓴 문장이었다. 87 °C는 카드 자체 목표 84 °C보다 5 °C 위일 뿐이고, 원인은 카드 팬 커브가 100%에 닿기까지 3.7분 걸리는 데 있다. ~~GPU 팬은 NVML로 제어한다([`tools/gpu-fan-curve.py`](tools/gpu-fan-curve.py), [측정](log/2026-09-16.md#diffusion-first-run-and-three-regimes)).~~ 2026-11-16 정정: 카드 교체와 함께 NVML 팬 커브 서비스를 내렸고, 5090은 카드 자체 곡선으로 돈다. 2분 gpu_burn에서 최고 70 °C, 팬 40 %였다.
 
@@ -107,6 +107,7 @@
 | [11-04](log/2026-11-04.md) | Spark 엔진 비교의 밤: Qwen3.6·3.8 MTP가 bloomery를 늦추는 자리를 nsys로 나눴다. 워크스테이션–Spark 10GbE 직결의 64 B 왕복은 busy-poll로 512 → 26.5 µs |
 | [11-05](log/2026-11-05.md) | Spark를 V4.1 전문가 티어 노드로 붙였다. 같은 128 GB 호스트 룸에서 ws 단독 decode 19·pp 29가 Spark를 붙이면 35·106, 가장 차가운 전문가를 Spark에 주면 49·211 |
 | [11-24](log/2026-11-24.md) | 워크스테이션–Spark를 ConnectX 100GbE로 직결, 양방향 98–99 Gb/s, RDMA 64 B 왕복 1.25 µs. 케이블을 늦게 꽂은 CX-7은 송신 14 Gb/s였고 펌웨어 점검 도구의 커널 oops를 냈다. 재부팅이 둘 다 풀었다 |
+| [12-18](log/2026-12-18.md) | 워크스테이션 HDD를 18 TB 넷으로 늘려 RAID0 `/data`와 RAID5 `/vault`로 나눴다. RAID0 파일 읽기 771 MB/s. ASMedia SATA 컨트롤러가 NCQ 쓰기에서 멈춰 NCQ를 껐다. RAM에 드는 모델은 `/data`로 옮겼다 |
 
 09-22까지는 실험당 한 파일이었고, 날짜 파일로 합치며 줄였다. 옛 파일명과 새 위치의 대응은 [`log/moved.tsv`](log/moved.tsv)에 있고, 옛 원문은 커밋 `c27c3a7`(09-11–09-21)과 `d62f650`(09-22)에 그대로 남아 있다. 새 기록의 형식은 커밋 훅 [`tools/check-log.py`](tools/check-log.py)가 잰다.
 
