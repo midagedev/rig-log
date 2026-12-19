@@ -1,0 +1,3 @@
+e1ba28fc2f239f50b5a29b21d74a96793ea6505acbf5435c6f4006c92ba3c68c  prompts/prompt.md
+07e2bb38c4fbfafc083c7c9c2bfcf7be956ca4c76d36f6c1ce14b101359b257b  checks/structural.py
+d3a97a11fef4627cb92339e99aec6b60e6e6f8147543fa167d8cac2b9bf8c080  harness/world_lint.py

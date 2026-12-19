@@ -1,0 +1,5 @@
+# The WorldBench files the film kit uses, at one commit of https://github.com/KrishBakshi/worldbench (MIT; arXiv 2610.10622).
+# fetch-worldbench.sh reads this and worldbench.sha256 and refuses any byte that differs. Pinned 2026-12-18 (the repo's head then:
+# "Merge pull request #17 from KrishBakshi/bench/gemini-4-hydrogen", 2026-11-24).
+REPO=KrishBakshi/worldbench
+COMMIT=03b509854ea96af64ff11468e60ea398a59db1ea

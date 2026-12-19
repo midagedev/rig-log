@@ -1,0 +1,8 @@
+# The pin of vendor-three.sh: three@0.187.0 from the npm registry (MIT). Measured on the Mac, 2026-12-18; the tarball's own sha256 is
+# ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728 and the registry's integrity sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==.
+# Files: package/build/three.module.js, package/build/three.core.js, package/examples/jsm/controls/OrbitControls.js, package/LICENSE.
+version 0.187.0
+104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341  three.module.js
+613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578  three.core.js
+e7fca2fe9e7670a828af9b28084669a5909445b7f36f1f26cee9bf8f2961c32c  OrbitControls.js
+8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc  LICENSE

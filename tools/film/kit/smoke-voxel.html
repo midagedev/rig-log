@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>sample island</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ff}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three'
+import { OrbitControls } from './OrbitControls.js'
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ff)
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200); camera.position.set(22, 18, 22)
+const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true
+renderer.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement)
+const controls = new OrbitControls(camera, renderer.domElement); controls.target.set(0, 2, 0); controls.autoRotate = true; controls.autoRotateSpeed = 1.5
+scene.add(new THREE.HemisphereLight(0xddeeff, 0x667744, 0.8))
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(14, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024)
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 }); scene.add(sun)
+const N = 28, h = (x, z) => Math.round(5 * Math.exp(-(x * x + z * z) / 90) + 1.2 * Math.sin(x * 0.7) * Math.cos(z * 0.6))
+const cubes = new Map(), geo = new THREE.BoxGeometry(1, 1, 1), mats = {}
+const mat = (c) => mats[c] ??= new THREE.MeshLambertMaterial({ color: c })
+function add(x, y, z, c) { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); cubes.set(`${x},${y},${z}`, m) }
+for (let x = -N / 2; x < N / 2; x++) for (let z = -N / 2; z < N / 2; z++) {
+  const top = h(x, z)
+  for (let y = 0; y <= Math.max(top, 0); y++) add(x, y, z, top <= 0 ? 0x3a7bd5 : y === top ? (top >= 5 ? 0x8a8f98 : 0x4caf50) : (y > 3 ? 0x8a8f98 : 0x8b5a2b))
+}
+for (const [tx, tz] of [[-5, 3], [4, -6], [6, 5], [-8, -4]]) { const t = h(tx, tz); for (let y = 1; y < 4; y++) add(tx, t + y, tz, 0x6d4c2f); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) add(tx + dx, t + 4, tz + dz, 0x2e7d32) }
+const ray = new THREE.Raycaster(), p = new THREE.Vector2()
+renderer.domElement.addEventListener('click', (e) => {
+  p.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(p, camera)
+  const hit = ray.intersectObjects([...cubes.values()])[0]; if (!hit) return
+  if (e.shiftKey) { scene.remove(hit.object); cubes.delete(`${hit.object.position.x},${hit.object.position.y},${hit.object.position.z}`) }
+  else { const q = hit.object.position.clone().add(hit.face.normal); add(q.x, q.y, q.z, 0xffcc66) }
+})
+let idle = 0, last = performance.now(); controls.addEventListener('start', () => { idle = 0; controls.autoRotate = false })
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight) })
+renderer.setAnimationLoop(() => { const n = performance.now(); idle += n - last; last = n; if (idle > 1000) controls.autoRotate = true; controls.update(); renderer.render(scene, camera) })
+</script></body></html>
