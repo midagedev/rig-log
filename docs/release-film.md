@@ -158,6 +158,9 @@ LOG.md에 남긴다. 축마다 SHIP/FIX 예측을 적는다. 리드는 그 텍�
 | 시작 시간 두 번이 5 ms 다르다 (44.9 vs 39.9 ms) | 다른 라운드의 `rustc`가 측정 끝이나 시작에 돌았다 | 둘 다 facts에 적고 화면엔 느린 쪽을 쓴다 |
 | 녹화한 터미널이 장면 전환에서 1초 뒤로 돌아간다 (tongs 0.1.6 음악 초안) | 곡에 맞춰 장면 시각을 옮겼는데 끝 장면의 테이크 시작 시각은 상수로 남았다 | 끝 장면은 앞 장면의 마지막 순간에서 시각을 계산한다. "테이크가 건너뛰지 않고 이어진다" 절을 감사에 넣는다. 음악은 처음부터 넣을지 묻는다 |
 | AI 합창이 제품 이름으로 안 들린다 (tongs 0.1.6, "doms") | 음악 모델이 짧은 이름을 뭉갠다 | 음성 인식기로 먼저 재고, 사용자에게 들어 보라고 말한다. 이름이 꼭 들려야 하면 무가사 곡을 쓴다 |
+| Mac headless shell WebGL이 SwiftShader 소프트웨어 렌더러로 떨어진다 (0.4.10) | `chromium_headless_shell` 기본 실행은 GPU 가속을 쓰지 않는다 | `channel: "chromium"` + `--use-angle=metal --ignore-gpu-blocklist`로 실행하고, 첫 프레임 전에 `WEBGL_debug_renderer_info`와 CDP `SystemInfo`를 찍어 software 문자열이면 즉시 종료(rc 70)한다 |
+| Speed 화면에 `llama.cpp` 비교 줄을 켜면 하단 조건 문구가 마지막 카드와 4 px 겹친다 (0.4.10) | 비교 스트립이 카드 높이를 108 px 늘리는데 조건 줄 `top`이 고정 1216 px였다 | `llama` 분기에서 카드 시작 `y`와 간격을 올리고 조건 줄 `top`을 1236 px로 내려 분리한 뒤 스틸 육안 검사 + 0.05 s 감사로 확인한다 |
+| `post.sh`에 `build/out/...` 상대 경로를 넘기면 입력 파일을 못 찾는다 (0.4.10) | `post.sh`가 시작 시 `cd build/`로 이동한다 | 호출 시 절대 경로 또는 `build/` 기준 상대 경로를 넘긴다 |
 
 ## 지난 영상
 
@@ -171,3 +174,4 @@ LOG.md에 남긴다. 축마다 SHIP/FIX 예측을 적는다. 리드는 그 텍�
 | 0.4.4 | 46.9 s | B · Grid, Amazon Ergo 배치와 속도, Inkling 2 Small A/B 두 단계, 서빙 실기 EN·KO 테이프 | Drive 용량이 차서 tailscale serve로 전달 |
 | 0.4.5 | 66.1 s | B · Paper 정사각형: Raft 갈림(첫 장면), 결과 7/10 → 0/10, Hy4 갈림(같은 뜻까지 크롭), 갈림 몽타주 10개(48개 질문 중 19개 갈림), 30/48 → 4/48, 속도, Inkling 2 Small, Qwen4 12 GB, Ergo, 감사 | v1–v7, 사용자가 v7을 올림. 같은 시드의 끔/켬 답이 누출 지점에서 갈라지는 "갈림"으로 비교, 뜻이 바뀐 갈림은 제외 |
 | tongs 0.1.6 | 57.6 s | 4:5, 종이 카드 + 터미널 실기, Gleed: 한 모델 21개 하네스, 순위표 전(65.5), 읽고 고친 것, 순위표 후(70.0, 구간 띠가 주인공), 0.1.3~0.1.6, 설치 | 트위터용. 순위가 아니라 위치를 제목으로, 튜닝에 쓴 25개 과제를 화면에 밝힘. 처음엔 무음이었고 "음악이 없네"로 ACE 100 BPM을 넣음. 작업 폴더 `~/.cache/bloomery/tongsfilm2/` |
+| 0.4.10 | 53.0 s | A · Studio(live) 4:5 60 fps: Mistral 5 Nano Spark 복셀 월드 1× fly-to(Metal GPU 60 fps) → 타이틀(3모델 on DGX Spark) → New in 0.4.10(Cascade 3, Glimmer 1.5) → tongs 42컬럼 리플레이 + 완성 페이지 → Glimmer 한국어 답(`stay-20`) → kogen/KMMLU 3모델 → Spark 속도(`llama.cpp e922afc` 동일 파일 비교 포함) → 설치·마무리 | ACE Music V1 Flash(`pick.wav`, 115.6 BPM, worst cut 4.2 ms, lag 0.00 ms). 0.05 s 1,060프레임 감사 0건 + mutants 8/8 적색. Drive 용량 초과로 `~/media-share/film0410/` 전달 |
