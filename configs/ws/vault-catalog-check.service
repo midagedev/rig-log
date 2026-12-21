@@ -1,0 +1,11 @@
+# Weekly: collect what /vault holds and check that each source still serves it (vault-catalog repo, tools/weekly.sh).
+# Writes /vault/archive/.meta/{facts,upstream}.json; the Mac's vault-catalog sync reads them.
+[Unit]
+Description=vault catalog facts + upstream check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /vault/archive/.meta/catalog/weekly.sh
+Nice=10
+IOSchedulingClass=idle

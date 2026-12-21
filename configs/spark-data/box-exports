@@ -2,3 +2,6 @@
 # point-to-point ConnectX link (box enp2s0f1np1 10.42.0.1/30 <-> Spark enp1s0f0np0 10.42.0.2/30; the 10.41.0.0/30
 # 10GbE cable it used until 2026-11-24 is gone). root on the Spark is root here.
 /data 10.42.0.2(rw,sync,no_subtree_check,no_root_squash)
+# /vault (RAID5 of the same four HDDs): what cannot be fetched again — projects, the archive. Same client and options
+# as /data (user 2026-12-21); /data keeps only what can be downloaded again.
+/vault 10.42.0.2(rw,sync,no_subtree_check,no_root_squash)

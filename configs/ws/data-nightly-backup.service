@@ -1,6 +1,0 @@
-[Unit]
-Description=Nightly snapshot of /data (RAID0) to /vault (RAID5)
-RequiresMountsFor=/data /vault
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/data-nightly-backup.sh

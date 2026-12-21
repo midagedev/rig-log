@@ -6,6 +6,11 @@ read and written from the Spark without copying. Box: `apt-get install -y nfs-ke
 `systemctl daemon-reload && systemctl restart remote-fs.target`. The HDD is slow next to either NVMe: a model the Spark
 serves is copied to its own `/models`, not read through this mount.
 
+Since 2026-12-21 the box's `/vault` (RAID5) is exported the same way and mounted at `/vault` on the Spark. The split
+(user, 2026-12-21): `/data` holds what can be downloaded again (models from Hugging Face, public dumps, scratch);
+`/vault` holds what cannot (project work: iso-seoul, yicheon, ylf, webuta, AI Hub data; the AI archive; ComfyUI
+models by choice). No nightly copy of `/data` is kept.
+
 ## Taildrive and the tailnet link (the box's /data for every tailnet device)
 
 - Taildrive: `tailscale drive share data /data` on the box (the tailnet policy gives every member `drive:share` and
